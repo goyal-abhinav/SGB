@@ -1,0 +1,60 @@
+name: Scrape SGB Prices
+
+on:
+  # Run every 30 minutes during Indian market hours (Mon-Fri)
+  # IST 9:15 AM - 3:30 PM = UTC 3:45 AM - 10:00 AM
+  schedule:
+    - cron: '15,45 3-10 * * 1-5'
+
+  # Allow manual trigger
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check if market hours (IST)
+        id: market-check
+        run: |
+          # Get current hour in IST (UTC+5:30)
+          IST_HOUR=$(TZ='Asia/Kolkata' date +%H)
+          IST_MINUTE=$(TZ='Asia/Kolkata' date +%M)
+          IST_TIME=$((IST_HOUR * 60 + IST_MINUTE))
+
+          # Market hours: 9:15 AM (555) to 3:30 PM (930)
+          if [ $IST_TIME -ge 555 ] && [ $IST_TIME -le 930 ]; then
+            echo "within_market_hours=true" >> $GITHUB_OUTPUT
+          else
+            echo "within_market_hours=false" >> $GITHUB_OUTPUT
+          fi
+          echo "Current IST time: $IST_HOUR:$IST_MINUTE"
+
+      - name: Trigger scrape endpoint
+        if: steps.market-check.outputs.within_market_hours == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          echo "Triggering scrape at $(date)"
+
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X GET "${APP_URL}/api/cron/scrape" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | head -n-1)
+
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+
+          if [ "$HTTP_CODE" -ge 400 ]; then
+            echo "Scrape failed with status $HTTP_CODE"
+            exit 1
+          fi
+
+      - name: Skip (outside market hours)
+        if: steps.market-check.outputs.within_market_hours == 'false' && github.event_name != 'workflow_dispatch'
+        run: |
+          echo "Skipping scrape - outside Indian market hours"

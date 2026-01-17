@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gold-primary: #D4AF37;
+  --gold-dark: #B8972E;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #F9FAFB;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Table styles */
+.sgb-table {
+  @apply w-full border-collapse;
+}
+
+.sgb-table th {
+  @apply px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50 border-b;
+}
+
+.sgb-table td {
+  @apply px-4 py-4 whitespace-nowrap text-sm border-b border-gray-100;
+}
+
+.sgb-table tbody tr:hover {
+  @apply bg-gold-50/30;
+}
+
+/* Card hover effect */
+.card-hover {
+  @apply transition-all duration-200 hover:shadow-md hover:border-gold-200;
+}
+
+/* Number styling */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Discount badge styles */
+.badge-discount {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-discount-high {
+  @apply bg-green-100 text-green-800;
+}
+
+.badge-discount-medium {
+  @apply bg-green-50 text-green-700;
+}
+
+.badge-discount-low {
+  @apply bg-gray-100 text-gray-600;
+}
+
+.badge-premium {
+  @apply bg-red-100 text-red-800;
+}
+
+/* Gold gradient */
+.gold-gradient {
+  background: linear-gradient(135deg, #D4AF37 0%, #F5E6A3 50%, #D4AF37 100%);
+}
+
+/* Skeleton loading */
+.skeleton {
+  @apply animate-pulse bg-gray-200 rounded;
+}
+
+/* Sticky header shadow */
+.sticky-shadow {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
